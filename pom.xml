@@ -16,7 +16,6 @@
         <selenim.version>4.51.0</selenim.version>
         <junit.version>6.1.2</junit.version>
         <guice.version>7.0.0</guice.version>
-        <driver.manager.version>6.4.0</driver.manager.version>
         <faker.version>1.0.2</faker.version>
         <lombok.version>1.18.48</lombok.version>
         <assertj.version>3.27.7</assertj.version>
@@ -26,7 +25,7 @@
         <spotbugs.maven.version>4.10.5.0</spotbugs.maven.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
 
-        <base.url />
+        <base.url>https://wishlist.otus.kartushin.su</base.url>
     </properties>
 
     <dependencies>
@@ -45,11 +44,6 @@
             <groupId>com.google.inject</groupId>
             <artifactId>guice</artifactId>
             <version>${guice.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.bonigarcia</groupId>
-            <artifactId>webdrivermanager</artifactId>
-            <version>${driver.manager.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -78,13 +72,13 @@
         <profile>
             <id>prod</id>
             <properties>
-                <base.url>https://auto.mail.ru</base.url>
+                <base.url>https://wishlist.otus.kartushin.su</base.url>
             </properties>
         </profile>
         <profile>
             <id>stg</id>
             <properties>
-                <base.url>https://auto.mail.ru</base.url>
+                <base.url>https://wishlist.otus.kartushin.su</base.url>
             </properties>
         </profile>
     </profiles>

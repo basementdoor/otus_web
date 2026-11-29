@@ -1,4 +1,4 @@
-package otus.web.eceptions;
+package otus.web.exceptions;
 
 public class BrowserNotSupportedException extends RuntimeException {
     public BrowserNotSupportedException(String browserName) {

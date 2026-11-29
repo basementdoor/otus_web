@@ -5,8 +5,9 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import otus.web.annotations.Component;
-import otus.web.eceptions.MissingComponentAnnotationException;
-import otus.web.eceptions.UnsupportedLocatorStrategyException;
+import otus.web.exceptions.ComponentNotFoundException;
+import otus.web.exceptions.MissingComponentAnnotationException;
+import otus.web.exceptions.UnsupportedLocatorStrategyException;
 import otus.web.pages.AbstractCommon;
 
 public abstract class AbstractComponent extends AbstractCommon {
@@ -25,22 +26,22 @@ public abstract class AbstractComponent extends AbstractCommon {
     }
 
     private By componentMetadataAdapter() {
-        Class clazz = getClass();
+        Class<?> clazz = getClass();
         if (clazz.isAnnotationPresent(Component.class)) {
-            Component component = (Component) clazz.getDeclaredAnnotation(Component.class);
+            Component component = clazz.getDeclaredAnnotation(Component.class);
             String componentMetadata = component.value();
-            String[] componentData = componentMetadata.split(":");
+            String[] componentData = componentMetadata.split(":", 2);
             String strategy = componentData[0];
             String strategyValue = componentData[1];
 
-            switch (strategy) {
+            return switch (strategy) {
                 case "css" -> By.cssSelector(strategyValue);
                 case "xpath" -> By.xpath(strategyValue);
                 case "id" -> By.id(strategyValue);
                 case "name" -> By.name(strategyValue);
 
                 default -> throw new UnsupportedLocatorStrategyException(strategy);
-            }
+            };
         }
         throw new MissingComponentAnnotationException(clazz);
     }
@@ -48,8 +49,8 @@ public abstract class AbstractComponent extends AbstractCommon {
     protected WebElement getComponentEntry() {
         try {
             return driver.findElement(componentMetadataAdapter());
-        } catch (Exception ignored) {
-            return null; // TODO: добавить свой эксепшн
+        } catch (Exception exception) {
+            throw new ComponentNotFoundException(exception.getMessage());
         }
     }
 }

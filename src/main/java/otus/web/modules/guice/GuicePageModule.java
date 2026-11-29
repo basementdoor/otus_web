@@ -4,7 +4,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import org.openqa.selenium.WebDriver;
-import otus.web.pages.MainPage;
+import otus.web.pages.LoginPage;
 
 public class GuicePageModule extends AbstractModule {
 
@@ -16,7 +16,7 @@ public class GuicePageModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public MainPage getMainPage() {
-        return new MainPage(driver);
+    public LoginPage getMainPage() {
+        return new LoginPage(driver);
     }
 }

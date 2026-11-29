@@ -1,4 +1,4 @@
-package otus.web.eceptions;
+package otus.web.exceptions;
 
 public class UnsupportedLocatorStrategyException extends RuntimeException {
     public UnsupportedLocatorStrategyException(String strategy) {

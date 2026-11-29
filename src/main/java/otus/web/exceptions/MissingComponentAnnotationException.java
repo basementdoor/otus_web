@@ -1,4 +1,4 @@
-package otus.web.eceptions;
+package otus.web.exceptions;
 
 public class MissingComponentAnnotationException extends RuntimeException {
     public MissingComponentAnnotationException(Class clazz) {
