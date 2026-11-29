@@ -22,7 +22,7 @@ public abstract class AbstractSteps<T> {
 
     private String baseUrl = System.getProperty("base.url");
 
-    public T open() {
+    public T openPage() {
         driver.get(baseUrl + getPath());
         return (T) this;
     }
