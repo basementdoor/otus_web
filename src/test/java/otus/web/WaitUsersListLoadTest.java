@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import otus.web.extensions.UIExtension;
 import otus.web.prepare.User;
-import otus.web.steps.LoginSteps;import otus.web.steps.WishlistSteps;
+import otus.web.steps.LoginSteps;
+import otus.web.steps.UsersSteps;
+import otus.web.steps.WishlistSteps;
 
 @ExtendWith(UIExtension.class)
 public class WaitUsersListLoadTest {
@@ -19,11 +21,16 @@ public class WaitUsersListLoadTest {
     @Inject
     private WishlistSteps wishlistSteps;
 
+    @Inject
+    private UsersSteps usersSteps;
+
     @Test
     public void waitUsersListLoadTest() {
         loginSteps.openPage();
         loginSteps.checkLoginHeader();
         loginSteps.fillCredentialsAndLogin(user.getUsername(), user.getPassword());
-        wishlistSteps.waitWishlistHeader();
+        wishlistSteps.waitAndCheckWishlistHeader();
+        wishlistSteps.goToUsers();
+        usersSteps.waitAndCheckUsersHeader();
     }
 }
