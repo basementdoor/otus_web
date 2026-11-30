@@ -1,6 +1,7 @@
 package otus.web.steps;
 
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import otus.web.annotations.Path;
 import otus.web.pages.WishlistPage;
 
@@ -36,5 +37,13 @@ public class WishlistSteps extends AbstractSteps<WishlistSteps> {
                 .as("Ссылка «Пользователи» должна быть видимой")
                 .isTrue();
         usersLink.click();
+    }
+
+    public void waitAndCheckUserWishlistsHeader() {
+        var header = wishlistPage.getWishlistHeader();
+        assertThat(waiters.waitForCondition(ExpectedConditions.refreshed(ignored ->
+                header.isDisplayed() && header.getText().startsWith("Списки желаний пользователя"))))
+                .as("Страница «Списки желаний пользователя» должна открыться")
+                .isTrue();
     }
 }
