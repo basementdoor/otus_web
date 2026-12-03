@@ -24,8 +24,6 @@ public class FindAndHighlightUserTest {
     @Inject
     private UsersSteps usersSteps;
 
-    private User secondUser;
-
     @Test
     public void findAndHighlightUserTest() {
         loginSteps.openPage();
