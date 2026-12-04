@@ -10,6 +10,7 @@ import otus.web.prepare.Gift;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.BinaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,23 +29,24 @@ public class WishlistSteps extends AbstractSteps<WishlistSteps> {
     private final WishlistPage wishlistPage;
 
     public void waitAndCheckWishlistHeader() {
-        waiters.waitForElementVisible(wishlistPage.getNavbarTogglerIcon());
-        assertThat(wishlistPage.getWishlistHeader().getText())
-                .as("Header is wrong")
-                .isEqualTo("Мои списки желаний");
+        var header = wishlistPage.getWishlistHeader();
+        assertThat(waiters.waitForCondition(ExpectedConditions.refreshed(ignored ->
+                header.isDisplayed() && "Мои списки желаний".equals(header.getText()))))
+                .as("После входа должна открыться страница «Мои списки желаний»")
+                .isTrue();
     }
 
     public void goToUsers() {
         var navbarIcon = wishlistPage.getNavbarTogglerIcon();
         if (waiters.waitForElementVisible(navbarIcon, Duration.ofSeconds(4))) {
-            navbarIcon.click();
+            actions.click(navbarIcon).perform();
         }
 
         var usersLink = wishlistPage.getUsersLink();
         assertThat(waiters.waitForElementVisible(usersLink))
                 .as("Ссылка «Пользователи» должна быть видимой")
                 .isTrue();
-        usersLink.click();
+        actions.click(usersLink).perform();
     }
 
     public void waitAndCheckUserWishlistsHeader() {
@@ -79,8 +81,8 @@ public class WishlistSteps extends AbstractSteps<WishlistSteps> {
                 .map(this::readGift)
                 .toList();
         Comparator<Gift> byPrice = Comparator.comparingLong(Gift::getPrice);
-        Gift cheapest = gifts.stream().min(byPrice).orElseThrow();
-        Gift mostExpensive = gifts.stream().max(byPrice).orElseThrow();
+        Gift cheapest = gifts.stream().reduce(BinaryOperator.minBy(byPrice)).orElseThrow();
+        Gift mostExpensive = gifts.stream().reduce(BinaryOperator.maxBy(byPrice)).orElseThrow();
 
         assertGift(cheapest, expectedCheapest, "Самый дешёвый подарок не совпадает");
         assertGift(mostExpensive, expectedMostExpensive, "Самый дорогой подарок не совпадает");

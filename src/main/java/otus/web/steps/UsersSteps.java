@@ -1,6 +1,5 @@
 package otus.web.steps;
 
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -38,11 +37,6 @@ public class UsersSteps extends AbstractSteps<UsersSteps> {
                 .isEqualTo(expectedUsername);
 
         WebElement viewWishlistsButton = card.findElement(usersPage.getViewWishlistsButton());
-        JavascriptExecutor javascript = (JavascriptExecutor) driver;
-        javascript.executeScript(
-                "arguments[0].style.outline = '3px solid red';"
-                        + "arguments[1].scrollIntoView({block: 'center', behavior: 'instant'});",
-                card, viewWishlistsButton);
         viewWishlistsButton.click();
     }
 }
