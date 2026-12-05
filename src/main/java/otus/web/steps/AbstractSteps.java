@@ -4,6 +4,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.PageFactory;
 import otus.web.annotations.Path;
+import otus.web.exceptions.PathNotFoundException;
 import otus.web.waiters.Waiters;
 
 public abstract class AbstractSteps<T> {
@@ -34,7 +35,6 @@ public abstract class AbstractSteps<T> {
             return path.value();
         }
 
-        // exception
-        return "";
+        throw new PathNotFoundException("No path found for " + getClass().getSimpleName());
     }
 }

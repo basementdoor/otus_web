@@ -1,7 +1,7 @@
 package otus.web.components;
 
-import org.assertj.core.api.Assertions;
 import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import otus.web.annotations.Component;
@@ -14,15 +14,6 @@ public abstract class AbstractComponent extends AbstractCommon {
 
     public AbstractComponent(WebDriver driver) {
         super(driver);
-    }
-
-    {
-        try {
-            Assertions.assertThat(waiters.waitForElementPresent(componentMetadataAdapter()))
-                    .as("Error")
-                    .isTrue();
-        } catch (Exception ignored) {}
-
     }
 
     private By componentMetadataAdapter() {
@@ -47,9 +38,13 @@ public abstract class AbstractComponent extends AbstractCommon {
     }
 
     protected WebElement getComponentEntry() {
+        By locator = componentMetadataAdapter();
+        if (!waiters.waitForElementPresent(locator)) {
+            throw new ComponentNotFoundException("Компонент не найден: " + locator);
+        }
         try {
-            return driver.findElement(componentMetadataAdapter());
-        } catch (Exception exception) {
+            return driver.findElement(locator);
+        } catch (NoSuchElementException exception) {
             throw new ComponentNotFoundException(exception.getMessage());
         }
     }

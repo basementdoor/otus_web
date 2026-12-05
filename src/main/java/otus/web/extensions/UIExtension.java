@@ -26,7 +26,7 @@ public class UIExtension implements BeforeEachCallback, AfterEachCallback {
     }
 
     @Override
-    public void afterEach(ExtensionContext context) throws Exception {
+    public void afterEach(ExtensionContext context) {
         if (driver != null) {
             driver.quit();
         }
