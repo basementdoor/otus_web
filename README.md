@@ -1,33 +1,27 @@
-# UI-тесты Wishlist
+# UI- и API-тесты Wishlist
+
+Корневой `pom.xml` объединяет два независимых Maven-модуля. Оба наследуют JUnit Jupiter, настройки Java 21, Surefire, Checkstyle, SpotBugs и адрес API.
+
+- `ui-tests` содержит браузерные тесты, страницы и подготовку данных через API. Модуль использует Selenium, Guice, Java Faker, Lombok и AssertJ.
+- `api-tests` содержит тесты REST API на REST Assured и Jackson. Для проверки JSON-схем подключён JSON Schema Validator. Новые тесты добавляйте в `api-tests/src/test/java/otus/api`.
 
 ## Требования
 
-- JDK 21 и Apache Maven. Команда `mvn -version` должна показывать, что Maven использует Java 21.
-- Google Chrome и графическая сессия. Тесты открывают окно браузера, поэтому для запуска на виртуальной машине понадобится рабочий стол или виртуальный дисплей, например Xvfb на Linux.
-- Сетевой доступ к Maven Central, сервису Chrome for Testing и тестовому стенду `wishlist.otus.kartushin.su` с API на `api.wishlist.otus.kartushin.su`.
+- JDK 21 и Apache Maven. Проверьте версию Java командой `mvn -version`.
+- Доступ к Maven Central при первой сборке и к тестовому API `api.wishlist.otus.kartushin.su` при запуске тестов.
+- Для UI-тестов дополнительно нужны Google Chrome, графическая сессия и доступ к `wishlist.otus.kartushin.su`. Selenium Manager автоматически скачивает ChromeDriver из Chrome for Testing. На Linux можно использовать виртуальный дисплей Xvfb.
 
-Maven скачивает зависимости и плагины из `pom.xml` при первом запуске. Selenium Manager подбирает и скачивает ChromeDriver автоматически. IntelliJ IDEA и её плагины для запуска не требуются.
+## Запуск из корня проекта
 
-## Запуск из консоли
+| Задача | Команда |
+| --- | --- |
+| Все тесты | `mvn clean test` |
+| Только UI | `mvn -pl ui-tests test` |
+| Только API | `mvn -pl api-tests test` |
+| Один тестовый класс | `mvn -pl ui-tests -Dtest=WaitUsersListLoadTest test` |
+| Сборка с тестами, Checkstyle и SpotBugs | `mvn clean verify` |
+| Сборка без запуска тестов | `mvn clean verify -DskipTests` |
 
-Откройте терминал в корне проекта, где находится `pom.xml`, и выполните:
+Адрес API для обоих модулей можно переопределить параметром `-Dapi.base.url=http://localhost:8080`. Для UI также доступен параметр `-Dbase.url`.
 
-```bash
-mvn clean test
-```
-
-Чтобы запустить один тестовый класс, укажите его имя в параметре `-Dtest`:
-
-```bash
-mvn clean test -Dtest=WaitUsersListLoadTest
-```
-
-Результаты отображаются в консоли, отчёты Maven Surefire сохраняются в `target/surefire-reports/`.
-
-Для полной проверки с Checkstyle, тестами и SpotBugs выполните:
-
-```bash
-mvn clean verify
-```
-
-Чтобы запустить проверки сборки без браузерных тестов, выполните `mvn clean verify -DskipTests`.
+Surefire сохраняет отчёты в `ui-tests/target/surefire-reports/` и `api-tests/target/surefire-reports/`.
