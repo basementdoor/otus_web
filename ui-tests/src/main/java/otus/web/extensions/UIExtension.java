@@ -22,7 +22,8 @@ public class UIExtension implements BeforeEachCallback, AfterEachCallback {
         var highlightListener = new UserCardHighlightListener((JavascriptExecutor) driver);
         driver = new EventFiringDecorator<>(highlightListener).decorate(driver);
 
-        Guice.createInjector(new GuicePageModule(driver), new CommonModule()).injectMembers(context.getTestInstance().get());
+        Guice.createInjector(new GuicePageModule(driver), new CommonModule())
+                .injectMembers(context.getTestInstance().get());
     }
 
     @Override

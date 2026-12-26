@@ -25,6 +25,8 @@
         <maven.surefire.version>3.6.1</maven.surefire.version>
         <spotbugs.maven.version>4.10.5.0</spotbugs.maven.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
+        <lombok.version>1.18.48</lombok.version>
+        <faker.version>1.0.2</faker.version>
 
         <api.base.url>https://api.wishlist.otus.kartushin.su</api.base.url>
     </properties>
@@ -40,6 +42,16 @@
             <artifactId>junit-jupiter-engine</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.javafaker</groupId>
+            <artifactId>javafaker</artifactId>
+            <version>${faker.version}</version>
         </dependency>
     </dependencies>
 
