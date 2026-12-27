@@ -79,17 +79,22 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
                 .title("Wishlist of %s".formatted(userDTO.getUsername()))
                 .description("Initial wishlist")
                 .build();
-        String wishlistId = wishlistAPI.createWishlist(token, wishlist)
+
+        Response wishlistResponse = wishlistAPI.createWishlist(token, wishlist);
+
+        wishlistResponse
                 .then()
                 .statusCode(oneOf(200, 201))
                 .body("owner.username", equalTo(userDTO.getUsername()))
-                .body("id", not(blankOrNullString()))
-                .extract().path("id");
+                .body("id", not(blankOrNullString()));
+
+        String wishlistId = wishlistResponse.jsonPath().getString("id");
+        String userId = wishlistResponse.jsonPath().getString("owner.id");
 
         if (user == Users.SECOND_USER) {
             prepareGift(token, wishlistId);
         }
-        return UserMapper.toUser(userDTO, token);
+        return UserMapper.toUser(userDTO, token, userId);
     }
 
     private void prepareGift(String token, String wishlistId) {
