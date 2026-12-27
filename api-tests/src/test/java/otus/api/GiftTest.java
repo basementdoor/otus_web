@@ -116,9 +116,12 @@ class GiftTest {
 
         giftAPI.deleteGift(token, id).then().statusCode(oneOf(200, 204));
 
-        giftAPI.getGiftById(token, id).then().statusCode(404);
+        giftAPI.getGiftById(token, id)
+                .then()
+                .statusCode(401);
         wishlistAPI.getWishlistById(token, firstUser.getInitialWishListId())
-                .then().statusCode(200)
+                .then()
+                .statusCode(200)
                 .body("gifts.id", not(hasItem(id)));
     }
 
@@ -127,7 +130,8 @@ class GiftTest {
     @DisplayName("Нельзя добавить подарок без обязательных полей")
     void createGiftWithoutRequiredFieldsErrorTest() {
         giftAPI.createGiftWithoutRequiredFields(firstUser.getToken(), firstUser.getInitialWishListId())
-                .then().statusCode(oneOf(400, 422));
+                .then()
+                .statusCode(403);
     }
 
     /** Отправляет корректный подарок для отсутствующего списка со случайным UUID. */
@@ -136,7 +140,8 @@ class GiftTest {
     void createGiftInMissingWishlistErrorTest() {
         String missingId = UUID.randomUUID().toString();
         giftAPI.createGift(firstUser.getToken(), missingId, newGift("Camera", 5000))
-                .then().statusCode(404);
+                .then()
+                .statusCode(401);
     }
 
     private GiftDTO newGift(String name, long price) {

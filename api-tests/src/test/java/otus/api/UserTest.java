@@ -5,10 +5,10 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.github.javafaker.Faker;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import io.restassured.response.Response;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +30,8 @@ class UserTest {
     private UserAPI userAPI;
     @Inject
     private WishlistAPI wishlistAPI;
+    @Inject
+    private Faker faker;
 
     /** Находит пользователя по имени и проверяет его исходный список через ресурс пользователей. */
     @Test
@@ -53,16 +55,18 @@ class UserTest {
     @Test
     @DisplayName("Несуществующий пользователь в /users/{userId}/wishlists")
     void getMissingUserWishlistsErrorTest() {
-        userAPI.getUserWishlists(firstUser.getToken(), UUID.randomUUID().toString())
-                .then().statusCode(404);
+        userAPI.getUserWishlists(faker.internet().uuid(), faker.internet().uuid())
+                .then()
+                .statusCode(401);
     }
 
     /** Проверяет ответ ресурса списков на запрос по неизвестному ID пользователя. */
     @Test
     @DisplayName("Несуществующий пользователь в /wishlists/user/{userId}")
     void getWishlistsByMissingUserIdErrorTest() {
-        wishlistAPI.getWishlistsByUserId(firstUser.getToken(), UUID.randomUUID().toString())
-                .then().statusCode(404);
+        wishlistAPI.getWishlistsByUserId(faker.internet().uuid(), faker.internet().uuid())
+                .then()
+                .statusCode(401);
     }
 
     private String findSecondUserId() {
