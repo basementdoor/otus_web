@@ -9,13 +9,14 @@ import static io.restassured.RestAssured.given;
 
 public class UserAPI extends AbstractAPI {
 
+    private final static String AUTH = "/api/auth";
+
     public Response createUser(UserDTO userDTO) {
         return given()
                 .spec(requestSpecification)
                 .with()
                 .body(userDTO)
-                .log().all()
-                .post("/api/auth/register");
+                .post(AUTH + "/register");
     }
 
     public Response loginUser(UserDTO userDTO) {
@@ -25,11 +26,6 @@ public class UserAPI extends AbstractAPI {
                 .body(Map.of(
                         "username", userDTO.getUsername(),
                         "password", userDTO.getPassword()))
-                .log().all()
-                .post("/api/auth/login");
+                .post(AUTH + "/login");
     }
-
-
-
-
 }

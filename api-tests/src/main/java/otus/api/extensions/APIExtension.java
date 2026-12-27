@@ -1,15 +1,24 @@
 package otus.api.extensions;
 
+import static org.hamcrest.Matchers.blankOrNullString;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.oneOf;
+
 import com.github.javafaker.Faker;
-import org.junit.jupiter.api.extension.*;
+import org.junit.jupiter.api.extension.BeforeAllCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolver;
+import otus.api.dto.GiftDTO;
+import otus.api.dto.WishlistDTO;
 import otus.api.dto.user.UserDTO;
 import otus.api.enums.Users;
 import otus.api.mapper.UserMapper;
 import otus.api.model.User;
+import otus.api.services.GiftAPI;
 import otus.api.services.UserAPI;
-
-import static org.hamcrest.Matchers.blankOrNullString;
-import static org.hamcrest.Matchers.not;
+import otus.api.services.WishlistAPI;
 
 public class APIExtension implements BeforeAllCallback, ParameterResolver {
 
@@ -18,25 +27,20 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
 
     private final Faker faker = new Faker();
     private final UserAPI userAPI = new UserAPI();
+    private final WishlistAPI wishlistAPI = new WishlistAPI();
+    private final GiftAPI giftAPI = new GiftAPI();
 
     @Override
     public void beforeAll(ExtensionContext context) {
-        getStore(context).computeIfAbsent(
-                Users.FIRST_USER.getValue(),
-                key -> prepareUser(),
-                User.class
-        );
-
-        getStore(context).computeIfAbsent(
-                Users.SECOND_USER.getValue(),
-                key -> prepareUser(),
-                User.class
-        );
+        ExtensionContext.Store store = getStore(context);
+        for (Users user : Users.values()) {
+            store.computeIfAbsent(user.getValue(), key -> prepareUser(user), User.class);
+        }
     }
 
     @Override
     public boolean supportsParameter(ParameterContext parameterContext,
-                                     ExtensionContext extensionContext) throws ParameterResolutionException {
+                                     ExtensionContext extensionContext) {
         return parameterContext.getParameter()
                 .getType()
                 .equals(ExtensionContext.Store.class);
@@ -44,7 +48,7 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
 
     @Override
     public ExtensionContext.Store resolveParameter(ParameterContext parameterContext,
-                                             ExtensionContext extensionContext) throws ParameterResolutionException {
+                                                    ExtensionContext extensionContext) {
         return getStore(extensionContext);
     }
 
@@ -52,7 +56,7 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
         return context.getRoot().getStore(NAMESPACE);
     }
 
-    private User prepareUser() {
+    private User prepareUser(Users user) {
         UserDTO userDTO = UserDTO.builder()
                 .username(faker.name().username())
                 .password(faker.internet().password(9, 12))
@@ -61,7 +65,7 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
 
         userAPI.createUser(userDTO)
                 .then()
-                .statusCode(201);
+                .statusCode(200);
 
         String token = userAPI.loginUser(userDTO)
                 .then()
@@ -70,6 +74,37 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
                 .extract()
                 .path("token");
 
+        WishlistDTO wishlist = WishlistDTO.builder()
+                .title("Wishlist of %s".formatted(userDTO.getUsername()))
+                .description("Initial wishlist")
+                .build();
+        String wishlistId = wishlistAPI.createWishlist(token, wishlist)
+                .then()
+                .statusCode(oneOf(200, 201))
+                .body("owner.username", equalTo(userDTO.getUsername()))
+                .body("id", not(blankOrNullString()))
+                .extract().path("id");
+
+        if (user == Users.SECOND_USER) {
+            prepareGift(token, wishlistId);
+        }
         return UserMapper.toUser(userDTO, token);
+    }
+
+    private void prepareGift(String token, String wishlistId) {
+        GiftDTO giftDTO = GiftDTO.builder()
+                .name("Book")
+                .description("Second user gift")
+                .storeUrl("https://example.com/gift")
+                .imageUrl("https://example.com/example.jpg")
+                .price(1000)
+                .reserved(false)
+                .build();
+
+        giftAPI.createGift(token, wishlistId, giftDTO)
+                .then()
+                .statusCode(oneOf(200, 201))
+                .body("id", not(blankOrNullString()))
+                .body("wishList.id", equalTo(wishlistId));
     }
 }
