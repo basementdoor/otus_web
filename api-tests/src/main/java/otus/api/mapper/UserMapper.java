@@ -1,14 +1,15 @@
 package otus.api.mapper;
 
 import lombok.experimental.UtilityClass;
-import otus.api.dto.user.UserDTO;
+import otus.api.dto.UserDTO;
 import otus.api.model.User;
 
 @UtilityClass
 public class UserMapper {
 
-    public User toUser(UserDTO userDTO, String token) {
+    public User toUser(UserDTO userDTO, String token, String userId) {
         return User.builder()
+                .id(userId)
                 .username(userDTO.getUsername())
                 .password(userDTO.getPassword())
                 .email(userDTO.getEmail())

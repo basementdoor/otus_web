@@ -1,4 +1,4 @@
-package otus.api.dto.user;
+package otus.api.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

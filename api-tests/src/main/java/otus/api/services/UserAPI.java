@@ -1,7 +1,7 @@
 package otus.api.services;
 
 import io.restassured.response.Response;
-import otus.api.dto.user.UserDTO;
+import otus.api.dto.UserDTO;
 
 import java.util.Map;
 

@@ -6,13 +6,14 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.oneOf;
 
 import com.github.javafaker.Faker;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import otus.api.dto.GiftDTO;
 import otus.api.dto.WishlistDTO;
-import otus.api.dto.user.UserDTO;
+import otus.api.dto.UserDTO;
 import otus.api.enums.Users;
 import otus.api.mapper.UserMapper;
 import otus.api.model.User;
