@@ -94,7 +94,7 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
         if (user == Users.SECOND_USER) {
             prepareGift(token, wishlistId);
         }
-        return UserMapper.toUser(userDTO, token, userId);
+        return UserMapper.toUser(userDTO, token, userId, wishlistId);
     }
 
     private void prepareGift(String token, String wishlistId) {
@@ -109,7 +109,7 @@ public class APIExtension implements BeforeAllCallback, ParameterResolver {
 
         giftAPI.createGift(token, wishlistId, giftDTO)
                 .then()
-                .statusCode(oneOf(200, 201))
+                .statusCode(200)
                 .body("id", not(blankOrNullString()))
                 .body("wishList.id", equalTo(wishlistId));
     }

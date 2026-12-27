@@ -8,7 +8,6 @@ import static org.hamcrest.Matchers.oneOf;
 
 import java.util.UUID;
 
-import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,7 +36,7 @@ class WishlistTest extends AbstractAPITest {
                 .then()
                 .statusCode(200)
                 .body("id", hasItem(id))
-                .body("owner.username", not(hasItem(secondUser.getUsername())));
+                .body("owner.username", hasItem(secondUser.getUsername()));
     }
 
     @Test
