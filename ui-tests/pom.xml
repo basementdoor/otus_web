@@ -14,7 +14,6 @@
 
     <properties>
         <selenium.version>4.51.0</selenium.version>
-        <guice.version>7.0.0</guice.version>
         <assertj.version>3.27.7</assertj.version>
         <base.url>https://wishlist.otus.kartushin.su</base.url>
     </properties>

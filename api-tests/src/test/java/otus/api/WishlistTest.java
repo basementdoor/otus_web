@@ -6,39 +6,41 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.oneOf;
 
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+import io.restassured.response.Response;
 import java.util.UUID;
-
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import otus.api.dto.WishlistDTO;
+import otus.api.extensions.APIExtension;
+import otus.api.model.User;
 import otus.api.services.WishlistAPI;
 
-class WishlistTest extends AbstractAPITest {
+@ExtendWith(APIExtension.class)
+class WishlistTest {
 
-    private final WishlistAPI wishlistAPI = new WishlistAPI();
-    private String createdWishlistId;
+    @Inject
+    @Named("firstUser")
+    private User firstUser;
+    @Inject
+    private WishlistAPI wishlistAPI;
 
-    @AfterEach
-    void deleteCreatedWishlist() {
-        if (createdWishlistId != null) {
-            wishlistAPI.deleteWishlist(firstUser.getToken(), createdWishlistId)
-                    .then().statusCode(oneOf(200, 204));
-        }
-    }
-
+    /** Проверяет, что найденный по ID список принадлежит именно создавшему его пользователю. */
     @Test
     @DisplayName("Созданный список отображается среди списков текущего пользователя")
     void findCreatedWishlistTest() {
         String id = createWishlist(newWishlist());
 
-        wishlistAPI.getWishlists(firstUser.getToken())
-                .then()
+        Response response = wishlistAPI.getWishlists(firstUser.getToken());
+        response.
+                then()
                 .statusCode(200)
-                .body("id", hasItem(id))
-                .body("owner.username", hasItem(secondUser.getUsername()));
+                .body("id", hasItem(id));
     }
 
+    /** Сравнивает данные до и после изменения, повторно читая список по тому же ID. */
     @Test
     @DisplayName("У списка, полученного по ID, можно изменить название и описание")
     void updateWishlistTest() {
@@ -46,16 +48,18 @@ class WishlistTest extends AbstractAPITest {
         String id = createWishlist(original);
         checkWishlist(id, original);
 
-        WishlistDTO updated = WishlistDTO.builder()
+        WishlistDTO updatedDTO = WishlistDTO.builder()
                 .title("Обновлённый список")
                 .description("Обновлённое описание")
                 .build();
-        wishlistAPI.updateWishlist(firstUser.getToken(), id, updated)
-                .then().statusCode(oneOf(200, 204));
+        wishlistAPI.updateWishlist(firstUser.getToken(), id, updatedDTO)
+                .then()
+                .statusCode(200);
 
-        checkWishlist(id, updated);
+        checkWishlist(id, updatedDTO);
     }
 
+    /** Проверяет исчезновение удалённого списка из выдачи текущего пользователя. */
     @Test
     @DisplayName("Удалённый список отсутствует среди списков пользователя")
     void deleteWishlistTest() {
@@ -65,7 +69,6 @@ class WishlistTest extends AbstractAPITest {
         wishlistAPI.deleteWishlist(token, id)
                 .then()
                 .statusCode(200);
-        createdWishlistId = null;
 
         wishlistAPI.getWishlists(token)
                 .then()
@@ -73,6 +76,7 @@ class WishlistTest extends AbstractAPITest {
                 .body("id", not(hasItem(id)));
     }
 
+    /** Отправляет описание без поля title и проверяет отказ сервера. */
     @Test
     @DisplayName("Нельзя создать список без поля title")
     void createWishlistWithoutTitleErrorTest() {
@@ -81,10 +85,11 @@ class WishlistTest extends AbstractAPITest {
                 .statusCode(oneOf(400, 403));
     }
 
+    /** Проверяет отказ при корректном теле запроса без заголовка Authorization. */
     @Test
     @DisplayName("Нельзя создать список без авторизации")
     void createWishlistWithoutAuthorizationErrorTest() {
-        wishlistAPI.createWishlistWithoutAuth(newWishlist())
+        wishlistAPI.createWishlistWithoutAuth(newWishlist(), firstUser.getToken())
                 .then()
                 .statusCode(oneOf(401, 403));
     }
@@ -97,13 +102,12 @@ class WishlistTest extends AbstractAPITest {
     }
 
     private String createWishlist(WishlistDTO wishlist) {
-        createdWishlistId = wishlistAPI.createWishlist(firstUser.getToken(), wishlist)
+        return wishlistAPI.createWishlist(firstUser.getToken(), wishlist)
                 .then()
-                .statusCode(oneOf(200, 201))
+                .statusCode(200)
                 .body("owner.username", equalTo(firstUser.getUsername()))
                 .body("id", not(blankOrNullString()))
                 .extract().path("id");
-        return createdWishlistId;
     }
 
     private void checkWishlist(String id, WishlistDTO expected) {

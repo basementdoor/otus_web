@@ -9,7 +9,16 @@ import static io.restassured.RestAssured.given;
 
 public class UserAPI extends AbstractAPI {
 
-    private final static String AUTH = "/api/auth";
+    private static final String AUTH = "/api/auth";
+    private static final String USERS = "/api/users";
+
+    public Response getUsers(String token) {
+        return authorizedRequest(token).get(USERS);
+    }
+
+    public Response getUserWishlists(String token, String userId) {
+        return authorizedRequest(token).get(USERS + "/{userId}/wishlists", userId);
+    }
 
     public Response createUser(UserDTO userDTO) {
         return given()
