@@ -7,55 +7,42 @@
     <groupId>ru.practicum</groupId>
     <artifactId>otus_pratctice</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>ui-tests</module>
+        <module>api-tests</module>
+    </modules>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <selenim.version>4.51.0</selenim.version>
         <junit.version>6.1.2</junit.version>
-        <guice.version>7.0.0</guice.version>
-        <faker.version>1.0.2</faker.version>
-        <lombok.version>1.18.48</lombok.version>
-        <assertj.version>3.27.7</assertj.version>
 
         <maven.compiler.version>3.16.0</maven.compiler.version>
         <maven.surefire.version>3.6.1</maven.surefire.version>
         <spotbugs.maven.version>4.10.5.0</spotbugs.maven.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
+        <lombok.version>1.18.48</lombok.version>
+        <faker.version>1.0.2</faker.version>
+        <guice.version>7.0.0</guice.version>
 
-        <base.url>https://wishlist.otus.kartushin.su</base.url>
         <api.base.url>https://api.wishlist.otus.kartushin.su</api.base.url>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>org.seleniumhq.selenium</groupId>
-            <artifactId>selenium-java</artifactId>
-            <version>${selenim.version}</version>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
+            <artifactId>junit-jupiter-engine</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.google.inject</groupId>
-            <artifactId>guice</artifactId>
-            <version>${guice.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
-            <version>${junit.version}</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.github.javafaker</groupId>
-            <artifactId>javafaker</artifactId>
-            <version>${faker.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -63,26 +50,11 @@
             <version>${lombok.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <version>${assertj.version}</version>
+            <groupId>com.github.javafaker</groupId>
+            <artifactId>javafaker</artifactId>
+            <version>${faker.version}</version>
         </dependency>
     </dependencies>
-
-    <profiles>
-        <profile>
-            <id>prod</id>
-            <properties>
-                <base.url>https://wishlist.otus.kartushin.su</base.url>
-            </properties>
-        </profile>
-        <profile>
-            <id>stg</id>
-            <properties>
-                <base.url>https://wishlist.otus.kartushin.su</base.url>
-            </properties>
-        </profile>
-    </profiles>
 
     <build>
         <plugins>
@@ -101,9 +73,7 @@
                 <version>${maven.surefire.version}</version>
                 <configuration>
                     <systemPropertyVariables>
-                        <base.url>${base.url}</base.url>
                         <api.base.url>${api.base.url}</api.base.url>
-                        <browser.name>chrome</browser.name>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -113,6 +83,7 @@
                 <version>${checkstyle.plugin.version}</version>
                 <configuration>
                     <configLocation>google_checks.xml</configLocation>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
                     <consoleOutput>true</consoleOutput>
                     <failsOnError>true</failsOnError>
                     <linkXRef>false</linkXRef>
@@ -131,6 +102,9 @@
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
                 <version>${spotbugs.maven.version}</version>
+                <configuration>
+                    <includeTests>true</includeTests>
+                </configuration>
                 <executions>
                     <execution>
                         <id>spotbugs-check</id>
